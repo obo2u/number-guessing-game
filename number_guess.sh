@@ -6,9 +6,7 @@ echo "Enter your username:"
 read USERNAME
 RANDOM_NUMBER=$(( RANDOM%1000 + 1 ))
 echo "NUMBER:$RANDOM_NUMBER"
-
 USER_ID=$($PSQL "SELECT test_id FROM test WHERE name = '$USERNAME';")
-
 #check name in DB
 CHECK_NAME=$($PSQL "SELECT 1 FROM test WHERE name = '$USERNAME' LIMIT 1")
 #if the name is not found in the DB
@@ -17,13 +15,14 @@ if [[ -z $CHECK_NAME ]]
     echo "Welcome, $USERNAME! It looks like this is your first time here"
 #Insert name into the user table
    INSERT_NAME=$($PSQL "INSERT INTO test(name) VALUES('$USERNAME')")
+   USER_ID=$($PSQL "SELECT test_id FROM test WHERE name = '$USERNAME';")
   else
+  GAMES_PLAYED=$($PSQL "SELECT COUNT(guesses) FROM test_game WHERE test_id = '$USER_ID';")
+  BEST_GAME=$($PSQL "SELECT MIN(guesses) FROM test_game WHERE test_id = '$USER_ID';")
+
   echo "Welcome back, $USERNAME! You have played $GAMES_PLAYED games, and your best game took $BEST_GAME guesses."
 fi
 
-GAMES_PLAYED=$($PSQL "SELECT COUNT(guesses) FROM test_game WHERE test_id = $USER_ID;")
-
-BEST_GAME=$($PSQL "SELECT MIN(guesses) FROM test_game WHERE test_id = $USER_ID")
 
 echo "Guess the secret number between 1 and 1000:"
 GUESSES=0
@@ -34,12 +33,12 @@ until [[ $GUESS -eq $RANDOM_NUMBER ]]
 do
   if [[ $GUESS -gt $RANDOM_NUMBER ]]
     then
-      echo "It's higher than that, guess again:"
+      echo "It's lower than that, guess again:"
       read GUESS
       (( GUESSES++ ))
     elif [[ $GUESS -lt $RANDOM_NUMBER ]]
     then
-      echo "It's lower than that, guess again:"
+      echo "It's higer than that, guess again:"
       read GUESS
       (( GUESSES++ ))
   fi
