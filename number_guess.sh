@@ -5,66 +5,52 @@ PSQL="psql --username=freecodecamp --dbname=number_guess -t --no-align -c"
 echo "Enter your username:"
 read USERNAME
 RANDOM_NUMBER=$(( RANDOM%1000 + 1 ))
+echo "NUMBER:$RANDOM_NUMBER"
 
-#games played by a user
-# GAMES_PLAYED=$($PSQL "SELECT COUNT(*) FROM users LEFT JOIN game USING(user_id) WHERE '$NAME=$USERNAME';")
-GAMES_PLAYED=$($PSQL "SELECT COUNT(*) FROM test WHERE name = '$USERNAME';")
-#Checks DB record to know if this is a new player or not
+USER_ID=$($PSQL "SELECT test_id FROM test WHERE name = '$USERNAME';")
+
+#check name in DB
 CHECK_NAME=$($PSQL "SELECT 1 FROM test WHERE name = '$USERNAME' LIMIT 1")
-#if this is a new player
+#if the name is not found in the DB
 if [[ -z $CHECK_NAME ]]
   then
     echo "Welcome, $USERNAME! It looks like this is your first time here"
 #Insert name into the user table
    INSERT_NAME=$($PSQL "INSERT INTO test(name) VALUES('$USERNAME')")
-#  if this is not a new player
   else
-  echo "Welcome back, $USERNAME! You have played <games_played> games, and your best game took <best_game> guesses."
+  echo "Welcome back, $USERNAME! You have played $GAMES_PLAYED games, and your best game took $BEST_GAME guesses."
 fi
-#   else
-#   #if the username has not been used before
-#   echo "Welcome, $USERNAME! It looks like this is your first time here."
-#   INSERT_NAME=$($PSQL "INSERT INTO users(name) VALUES('$USERNAME');")
-#   fi
+
+GAMES_PLAYED=$($PSQL "SELECT COUNT(guesses) FROM test_game WHERE test_id = $USER_ID;")
+
+BEST_GAME=$($PSQL "SELECT MIN(guesses) FROM test_game WHERE test_id = $USER_ID")
+
+echo "Guess the secret number between 1 and 1000:"
+GUESSES=0
+read GUESS
+(( GUESSES++ ))
+
+until [[ $GUESS -eq $RANDOM_NUMBER ]]
+do
+  if [[ $GUESS -gt $RANDOM_NUMBER ]]
+    then
+      echo "It's higher than that, guess again:"
+      read GUESS
+      (( GUESSES++ ))
+    elif [[ $GUESS -lt $RANDOM_NUMBER ]]
+    then
+      echo "It's lower than that, guess again:"
+      read GUESS
+      (( GUESSES++ ))
+  fi
+done
+
+if [[ $GUESS -eq $RANDOM_NUMBER ]]
+  then
+#insert into game
+  INSERT_GAME=$($PSQL "INSERT INTO test_game(test_id, guesses)  VALUES('$USER_ID', '$GUESSES')")
+
+ echo "You guessed it in $GUESSES tries. The secret number was $RANDOM_NUMBER. Nice job!"
+fi
 
 
-
-#assign variables
-
-#Best game played i.e the ga,e with the least amount of guesses by a user
-# BEST_GAME=$($PSQL "SELECT MIN(guesses) FROM users LEFT JOIN game USING(user_id) WHERE '$NAME=$USERNAME';")
-
-
-
-# #the number of guess it took to get the correct random number generated
-# # NUMBER_OF_GUESSES=$($PSQL "SELECT guesses FROM game WHERE '$SECRET_NUMBER'='$RANDOM_NUMBER';")
-
-# #insert into the games table
-# echo "Guess the secret number between 1 and 1000:"
-# GUESSES=0
-# read GUESS
-# (( GUESSES++ ))
- 
-# until [[ $GUESS==$RANDON_NUMBER ]]
-# do
-#   if [[ $GUESS -gt $RANDOM_NUMBER ]]
-#     then
-#       echo "It's higher than that, guess again:"
-#       read GUESS
-#       (( GUESSES++ ))
-#       elif [[ $GUESS -lt $RANDOM_NUMBER ]]
-#       then
-#       echo "It's lower than that, guess again:"
-#       read GUESS
-#       (( GUESSES++ ))
-#   fi
-# done
-
-# if [[ $GUESS==$RANDON_NUMBER ]]
-#   then
-#   echo "You guessed it in <number_of_guesses> tries. The secret number was <secret_number>. Nice job!"
-# fi
-# #get the user_id from users table
-# USER_ID=$($PSQL "SELECT user_id FROM users WHERE '$NAME'='$USERNAME';")
-# #inserting to the games table
-# INSERT_GUESSES=$($PSQL "INSERT INTO game(user_id, guesses) VALUES($USER_ID, $GUESSES);")
