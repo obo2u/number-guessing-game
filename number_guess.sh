@@ -47,7 +47,7 @@ do
     then
     echo -e "\nThat is not an integer, guess again:"
     read GUESS
-    (( GUESSES++ ))
+    
   #if guess is > random number
   elif [[ $GUESS -gt $RANDOM_NUMBER ]]
     then
