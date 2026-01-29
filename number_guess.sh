@@ -4,6 +4,11 @@ PSQL="psql --username=freecodecamp --dbname=number_guess -t --no-align -c"
 echo "Enter your username:"
 #store input in the username variable
 read USERNAME
+until [[ $USERNAME =~ [a-zA-Z]+ ]]
+do
+  echo "invalid name. only use letters"
+  read USERNAME
+done
 #generate random number
 RANDOM_NUMBER=$(( RANDOM%1000 + 1 ))
 #fecth user id
