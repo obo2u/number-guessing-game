@@ -29,9 +29,15 @@ GUESSES=0
 read GUESS
 (( GUESSES++ ))
 
+
 until [[ $GUESS -eq $RANDOM_NUMBER ]]
 do
-  if [[ $GUESS -gt $RANDOM_NUMBER ]]
+  if [[ ! $GUESS =~ ^[0-9]+$ ]]
+    then
+    echo "That is not an integer, guess again:"
+    read GUESS
+    (( GUESSES++ )) 
+  elif [[ $GUESS -gt $RANDOM_NUMBER ]]
     then
       echo "It's lower than that, guess again:"
       read GUESS
@@ -43,6 +49,8 @@ do
       (( GUESSES++ ))
   fi
 done
+
+
 
 if [[ $GUESS -eq $RANDOM_NUMBER ]]
   then
